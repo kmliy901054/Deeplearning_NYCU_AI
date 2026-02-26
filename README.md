@@ -2,6 +2,17 @@
 
 This repository contains coursework and experiments for NYCU Deep Learning.
 
+## Leaderboard ranking
+| Lab | Ranking |
+| --- | --- |
+| Lab3 flower classification | 3/32 |
+| Lab4 Semantic Segmentation on BCSS (639003) | 7/32 |
+| Lab5 Object Detection on Pascal VOC (639003) | 1/32 |
+| Lab5 Object Detection on Pascal VOC (639401) | Unranked/15 |
+| Lab6 Text Summarization with Seq2Seq Model (639003) | 6/38 |
+| Lab7 Image Generation (639003) | 9/32 |
+| Lab8 | 4/44 |
+
 ## Directory layout
 - `HW1` to `HW8`: homework code, notebooks, and reports.
 - `docs/REPO_STRUCTURE.md`: quick index of the cleaned project layout.
