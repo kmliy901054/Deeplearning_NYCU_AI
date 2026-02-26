@@ -2,6 +2,18 @@
 
 This repository contains coursework and experiments for NYCU Deep Learning(2025 spring).
 
+## Project overview
+This is my NYCU Deep Learning (Spring 2025) project repository. It includes homework implementations, experiment notebooks, reports, and competition results across computer vision, NLP, and reinforcement learning.
+
+## Lab coverage
+- `HW1-HW2`: course fundamentals and practice exercises.
+- `HW3`: flower classification.
+- `HW4`: semantic segmentation on BCSS.
+- `HW5`: object detection on Pascal VOC.
+- `HW6`: text summarization with Seq2Seq models.
+- `HW7`: image generation.
+- `HW8`: Super Mario World reinforcement learning competition.
+
 ## Leaderboard ranking
 | Lab | Ranking |
 | --- | --- |
