@@ -11,7 +11,7 @@ This repository contains coursework and experiments for NYCU Deep Learning.
 | Lab5 Object Detection on Pascal VOC (639401) | Unranked/15 |
 | Lab6 Text Summarization with Seq2Seq Model (639003) | 6/38 |
 | Lab7 Image Generation (639003) | 9/32 |
-| Lab8 | 4/44 |
+| Lab8 Super Mario World RL Competition | 4/44 |
 
 ## Directory layout
 - `HW1` to `HW8`: homework code, notebooks, and reports.
