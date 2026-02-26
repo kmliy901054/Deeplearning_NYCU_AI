@@ -1,0 +1,76 @@
+DP_learn / Deeplearning_NYCU_AI - FlyLoRA 改動摘要（基於目前目錄可見檔案）
+
+[主要變更]
+- 新增 HW6/lab6/flylora.py：提供 MultiFlyLoRALinear（固定稀疏 A、可訓 B、多 adapter、可關閉 top-k），apply_flylora_adapters 會排除名稱含 lora_ 的線性層並對齊 dtype。
+- LAB6.ipynb 新增 FlyLoRA 雙域訓練/推理區塊（約第 23–26 個 cell），基座使用 checkpoints/best_rouge.pt，凍結原模型與舊 LoRA。
+- FlyLoRA 超參：rank=32，top-k=rank（暫時全開以利收斂），sparsity=0.5，兩個 adapter（TIFU / Samsung），每域訓練約 4 epoch。
+- FlyLoRA 套用範圍：encoder 的 attn.Wqkv/Wo、mlp.Wi/Wo；decoder 的 w_qkv/w_o、w_q/w_kv、w_1/w_2。
+- 推理流程修正：dataloader 鍵使用 src/src_len；activate_flylora([0,1]) 後載入 flylora_dual.pt（strict=False），再用 fly_model.generate() 產生 result_flylora_merge.csv。
+
+[使用步驟（重跑 FlyLoRA）]
+1) 建模並套用 FlyLoRA；檢查 enc_replaced/dec_replaced 列表，確認未包含 lora_* 層。
+2) 分別訓練 adapter0(TIFU)、adapter1(Samsung)，只訓練 flylora_B；若收斂不足可再加 epoch 或調 lr。
+3) 儲存 flylora_dual.pt；推理前 activate_flylora([0,1]) 並載入該檔。
+4) 生成 result_flylora_merge.csv；若品質不佳，可重新開啟 top-k 或提升訓練步數。
+
+[檔案/路徑與歷史（依日期，含 ROUGE）]
+- HW6/lab6/flylora.py；HW6/lab6/LAB6.ipynb（FlyLoRA cell 約 23–26）；checkpoints/best_rouge.pt（基座）、checkpoints/flylora_dual.pt（FlyLoRA）、result_flylora_merge.csv（輸出）。
+- runs/ 主要含歷史 LAB6.ipynb；關鍵設定與最佳驗證 ROUGE-L（若 log 有紀錄）如下（target_modules 均為 attn.Wqkv/Wo、mlp.Wi/Wo，除非另註；decoder 無 LoRA）：
+  - 2025-11-21 09:10 (run_20251121_091058)：baseline，use_lora=False，lr≈1e-4；未記錄 ROUGE。
+  - 2025-11-21 14:47 / 11-23 01:04 / 11-23 06:02 / 11-23 14:54：use_lora=True，lr≈2e-4，未明示 lora_r/unfreeze，未記錄 ROUGE。
+  - 2025-11-23 19:56 (run_20251123_195624_4459)：lora_r=16，unfreeze=6，lr≈2e-4；未記錄 ROUGE。
+  - 2025-11-24 02:42 / 05:16：同 r=16、unfreeze=6、lr≈2e-4；未記錄 ROUGE。
+  - 2025-11-24 09:55 (run_20251124_095516)：無設定資訊（檔案缺），最佳 ROUGE-L≈0.200 @ epoch 6。
+  - 2025-11-24 15:36 (run_20251124_153607)：use_lora=True，r=24，unfreeze=6，lr≈2e-4；最佳 ROUGE-L≈0.199 @ epoch 8。
+  - 2025-11-25 05:09 (run_20251125_050947)：use_lora=True，r=24，unfreeze=6，lr≈2e-4；最佳 ROUGE-L≈0.198 @ epoch 6。
+  - 2025-11-27 04:12 (run_20251127_041232)：缺設定資訊；最佳 ROUGE-L≈0.196 @ epoch 8。
+  - 2025-11-27 13:33 (run_20251127_133326)：use_lora=True，r=24，unfreeze=6，lr≈2e-4；最佳 ROUGE-L≈0.196 @ epoch 4。
+  - 2025-11-28 20:04 (run_20251128_200422)：use_lora=True，r=24，unfreeze=4，lr≈2e-4；最佳 ROUGE-L≈0.175 @ epoch 5。
+  - 2025-11-29 04:19 (run_20251129_041921)：缺設定資訊；最佳 ROUGE-L≈0.632 @ epoch 26（異常高，需確認資料/設定）。
+  - 2025-11-29 07:28 (run_20251129_072825)：缺設定資訊；最佳 ROUGE-L≈0.173 @ epoch 4。
+  - 2025-11-30 16:31 (run_20251130_163059)：缺設定資訊；最佳 ROUGE-L≈0.317 @ epoch 7。
+  - 2025-11-30 17:18 (run_20251130_171857)：缺設定資訊；最佳 ROUGE-L≈0.321 @ epoch 14。
+  - 2025-11-30 19:02 (run_20251130_190212)：缺設定資訊；最佳 ROUGE-L≈0.321 @ epoch 10。
+  - 2025-12-01 05:22 (run_20251201_052238)：缺設定資訊；最佳 ROUGE-L≈0.176 @ epoch 5。
+  - 2025-12-01 08:30 (run_20251201_083014)：缺設定資訊；最佳 ROUGE-L≈0.178 @ epoch 7。
+  - 2025-12-01 11:48 (run_20251201_114800_2stage)：use_lora=True，r=24，unfreeze=6，lr≈2e-4；最佳 ROUGE-L≈0.325 @ epoch 17。
+  - 2025-12-02 05:47 (run_20251202_054656)：缺設定資訊；最佳 ROUGE-L≈0.174 @ epoch 6。
+  - 2025-12-05 17:04 (run_20251205_170457)：缺設定資訊；最佳 ROUGE-L≈0.198 @ epoch 6。
+  - 2025-12-06 05:48 (run_20251206_054837)：缺設定資訊；最佳 ROUGE-L≈0.192 @ epoch 8。
+
+[目前主要變動（最新 repo）]
+- 增加 FlyLoRA 模塊與雙域訓練/推理流程（encoder+decoder），凍結基座＋舊 LoRA，只訓 FlyLoRA B；推理鍵修正為 src/src_len。
+- 超參調整：rank=32、top-k 關閉（=rank）、sparsity=0.5、兩個 adapter、每域 4 epoch；可依表現再調整。
+
+
+2025-11-21 09:10 (run_20251121_091058)
+
+基線：未啟用 LoRA（use_lora=False），lr≈1e-4，全參數訓練。
+用途：初版作業 baseline。
+2025-11-21 14:47 / 11-23 01:04 / 11-23 06:02 / 11-23 14:54
+
+啟用 LoRA（use_lora=True），lr≈2e-4，但未在檔案中明示 lora_r、target_modules、unfreeze，推測沿用預設（可能 r=8/16、encoder 凍結僅訓 LoRA+decoder）。
+用途：首次導入 LoRA 的嘗試，期望比基線更省參數、收斂更快。
+2025-11-23 19:56 (run_20251123_195624_4459)
+
+LoRA 明確設定 r=16，target_modules=[attn.Wqkv, attn.Wo, mlp.Wi, mlp.Wo]，unfreeze_last_n_layers=6，lr≈2e-4。
+變化：提升 rank、指定目標模組，部分解凍 encoder 後段。
+目的：提高表達力、對齊多域（TIFU/Samsung），改善 ROUGE。
+2025-11-24 02:42 / 05:16
+
+同 r=16、unfreeze=6、lr≈2e-4。
+變化：可能調整訓練輪次/隨機種子，未見設定差異。
+目的：穩定前一版結果。
+2025-11-24 15:36 / 11-25 05:09 / 11-27 13:33 / 11-28 20:04 / 2025-12-01 11:48 (2stage)
+
+LoRA 提升至 r=24，target_modules 同上，unfreeze_last_n_layers=6（11-28 20:04 為 4），lr≈2e-4。
+變化：提高 rank、調整解凍層數（其中一版減少到 4）。
+目的：增加容量、嘗試較淺解凍，尋找更佳的泛化/收斂。
+其他 run 子目錄：多為資料或預測輸出，或缺 LAB6.ipynb，無法提取設定。
+
+目前最新改動（FlyLoRA，已在主目錄）：
+
+新增 flylora.py（固定稀疏 A、可訓 B、多 adapter、可關 top-k、跳過 peft 的 lora_* 線性、dtype 對齊）。
+LAB6.ipynb 增加 FlyLoRA 雙域訓練/推理：encoder+decoder 都套 FlyLoRA，基座/舊 LoRA 全凍結，只訓 FlyLoRA B。超參：rank=32、top-k 關閉、sparsity=0.5、兩個 adapter，每域 4 epoch；推理鍵修正為 src/src_len。
+推斷目的：在舊 LoRA 之上做多域增量且減少互干擾，但尚未有對應指標比對。
+如果需要更精確的「進步/退步」判斷，需提供各 run 對應的驗證/測試指標（如 ROUGE、loss）；目前檔案內未包含數值紀錄。
