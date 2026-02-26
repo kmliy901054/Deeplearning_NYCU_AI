@@ -4,6 +4,8 @@ This repository contains coursework and experiments for NYCU Deep Learning.
 
 ## Directory layout
 - `HW1` to `HW8`: homework code, notebooks, and reports.
+- `docs/REPO_STRUCTURE.md`: quick index of the cleaned project layout.
+- `scripts/cleanup_ignored.sh`: helper script to preview/apply cleanup for ignored artifacts.
 
 ## Git policy in this repo
 To keep GitHub pushes stable and lightweight:
@@ -11,6 +13,17 @@ To keep GitHub pushes stable and lightweight:
 - Exclude model weights, checkpoints, training runs, local datasets, and archives.
 
 The ignore rules are defined in `.gitignore`.
+
+## Cleanup helper
+Preview what will be removed:
+```bash
+bash scripts/cleanup_ignored.sh
+```
+
+Apply cleanup:
+```bash
+bash scripts/cleanup_ignored.sh apply
+```
 
 ## If you need to version large files
 Use Git LFS for selected files, for example:
